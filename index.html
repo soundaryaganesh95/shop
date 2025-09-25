@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Shopping Cart</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    header { display: flex; justify-content: space-between; align-items: center; }
+    .products { display: flex; gap: 20px; margin-top: 20px; }
+    .product { border: 1px solid #ccc; padding: 10px; border-radius: 5px; width: 150px; text-align: center; }
+    button { margin-top: 10px; cursor: pointer; }
+    #cartCount { font-weight: bold; color: green; }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>🛍️ My Shop</h2>
+    <div>Cart: <span id="cartCount">0</span> items</div>
+  </header>
+
+  <h3>Products</h3>
+  <div class="products">
+    <div class="product" data-id="1" data-name="Laptop">
+      <p>Laptop</p>
+      <button class="addCart">Add to Cart</button>
+    </div>
+    <div class="product" data-id="2" data-name="Phone">
+      <p>Phone</p>
+      <button class="addCart">Add to Cart</button>
+    </div>
+    <div class="product" data-id="3" data-name="Headphones">
+      <p>Headphones</p>
+      <button class="addCart">Add to Cart</button>
+    </div>
+  </div>
+
+  <h3>Last Viewed</h3>
+  <p id="lastViewed">None</p>
+
+  <script>
+    // Elements
+    const cartCount = document.getElementById("cartCount");
+    const addButtons = document.querySelectorAll(".addCart");
+    const lastViewedEl = document.getElementById("lastViewed");
+
+    // Load cart from localStorage
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    // Update cart count
+    function updateCartCount() {
+      cartCount.textContent = cart.length;
+    }
+
+    // Save cart
+    function saveCart() {
+      localStorage.setItem("cart", JSON.stringify(cart));
+    }
+
+    // Add to cart
+    addButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        let product = button.parentElement;
+        let item = {
+          id: product.getAttribute("data-id"),
+          name: product.getAttribute("data-name")
+        };
+        cart.push(item);
+        saveCart();
+        updateCartCount();
+      });
+
+      // Track last viewed product (simulate browsing)
+      button.parentElement.addEventListener("mouseenter", () => {
+        let productName = button.parentElement.getAttribute("data-name");
+        sessionStorage.setItem("lastViewed", productName);
+        lastViewedEl.textContent = productName;
+      });
+    });
+
+    // Restore last viewed product
+    lastViewedEl.textContent = sessionStorage.getItem("lastViewed") || "None";
+
+    // Initial cart count
+    updateCartCount();
+  </script>
+</body>
+</html>
